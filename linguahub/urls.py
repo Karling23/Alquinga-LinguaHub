@@ -7,5 +7,4 @@ router.register(r'cursos', CursoViewSet)
 router.register(r'estudiantes', EstudianteViewSet)
 
 urlpatterns = [
-    path('academia/notas/', CalculoNotasView.as_view(), name='calculo-notas'),
 ] + router.urls
