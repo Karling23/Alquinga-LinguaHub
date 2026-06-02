@@ -1,44 +1,80 @@
-from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework import viewsets, filters, permissions
 from .models import Curso, Estudiante
 from .serializers import CursoSerializer, EstudianteSerializer
-from .permissions import IsAdminOrReadOnly
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+
+class IsAdminOrReadOnly(permissions.BasePermission):
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return request.user and request.user.is_staff
 
 class CursoViewSet(viewsets.ModelViewSet):
-    queryset = Curso.objects.all().order_by("id")
+    queryset = Curso.objects.all()
     serializer_class = CursoSerializer
     permission_classes = [IsAdminOrReadOnly]
-    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    search_fields = ["nombre"]
-    ordering_fields = ["id", "nombre"]
 
 class EstudianteViewSet(viewsets.ModelViewSet):
-    queryset = Estudiante.objects.all().order_by("id")
+    queryset = Estudiante.objects.all()
     serializer_class = EstudianteSerializer
     permission_classes = [IsAdminOrReadOnly]
-    filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    filterset_fields = ["curso"]
-    search_fields = ["nombre", "matricula"]
-    ordering_fields = ["id", "nombre", "matricula"]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['nombre', 'matricula']
+    ordering_fields = ['nota_final']
 
     def get_queryset(self):
-        qs = super().get_queryset()
-        curso_id = self.request.query_params.get("curso_id")
-        if curso_id:
-            qs = qs.filter(curso_id=curso_id)
-        return qs
+        queryset = Estudiante.objects.all()
+        curso = self.request.query_params.get('curso')
+        aprobado = self.request.query_params.get('aprobado')
+        if curso:
+            queryset = queryset.filter(curso__id=curso)
+        if aprobado is not None:
+            queryset = queryset.filter(aprobado=aprobado.lower() == 'true')
+        return queryset
 
-        if anio_min:
-            qs = qs.filter(anio__gte=int(anio_min))
-        if anio_max:
-            qs = qs.filter(anio__lte=int(anio_max))
-        return qs
+class CalculoNotasView(APIView):
+    def post(self, request):
+        estudiantes = request.data.get('estudiantes', [])
+        resultados_detallados = []
+        total_aprobados = 0
+        total_becas = 0
 
-    def get_permissions(self):
-        # Público: SOLO listar vehículos
-        if self.action == "list":
-            return [AllowAny()]
-        return super().get_permissions()
-    
+        for est in estudiantes:
+            nombre = est.get('nombre')
+            parcial = est.get('nota_parcial', 0)
+            final = est.get('nota_final', 0)
+            valor_matricula = est.get('valor_matricula', 0)
+
+            nota_ponderada = (parcial * 0.4) + (final * 0.6)
+            
+            aprobado = nota_ponderada >= 70
+            if aprobado:
+                total_aprobados += 1
+
+            porcentaje_beca = 0
+            if nota_ponderada >= 90:
+                porcentaje_beca = 0.30
+            elif 80 <= nota_ponderada < 90:
+                porcentaje_beca = 0.15
+            
+            monto_beca = valor_matricula * porcentaje_beca
+            if monto_beca > 0:
+                total_becas += 1
+
+            resultados_detallados.append({
+                "nombre": nombre,
+                "nota_ponderada": round(nota_ponderada, 2),
+                "aprobado": aprobado,
+                "beca": monto_beca
+            })
+
+        return Response({
+            "resumen": {
+                "total_estudiantes": len(estudiantes),
+                "total_aprobados": total_aprobados,
+                "total_becas_otorgadas": total_becas
+            },
+            "detalle": resultados_detallados
+        }, status=status.HTTP_200_OK)
