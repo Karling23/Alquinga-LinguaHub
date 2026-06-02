@@ -81,7 +81,6 @@ MONGO_DB=linguahub_db
 CORS_ORIGIN=http://localhost:5173
 
 #Archico JSON para postman
-
 {
 	"info": {
 		"_postman_id": "9f09cba5-96e1-45bb-829e-93bee0fdafcf",
@@ -135,7 +134,7 @@ CORS_ORIGIN=http://localhost:5173
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"username\": \"admin1\",\n    \"password\": \"Admin123!\"\n}",
+							"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin1234!\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -220,7 +219,7 @@ CORS_ORIGIN=http://localhost:5173
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgwNDE2NDg0LCJpYXQiOjE3ODA0MTQ2ODQsImp0aSI6ImZmNTYzNWE1ZGZhMTRlZjdiMzM4OTBkMWIyOTMyNTQ4IiwidXNlcl9pZCI6IjIifQ.D1go2g6BZKLEL4hvjdKQC8UOqiLF4b1dgWrRsjGDH3E",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgwNDE3NzU1LCJpYXQiOjE3ODA0MTU5NTUsImp0aSI6ImYxNTQ0NWRiNGQzZDQ5NmY4ZGMzMjg1ZTgzMTgzODMwIiwidXNlcl9pZCI6IjEifQ.iUVnZ1AWxygRqRsG3wQmLK08ppxysBoswrk1RPjR8Xs",
 									"type": "string"
 								}
 							]
@@ -309,8 +308,43 @@ CORS_ORIGIN=http://localhost:5173
 				{
 					"name": "registrar_estudiante",
 					"request": {
-						"method": "GET",
-						"header": []
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgwNDE3NzU1LCJpYXQiOjE3ODA0MTU5NTUsImp0aSI6ImYxNTQ0NWRiNGQzZDQ5NmY4ZGMzMjg1ZTgzMTgzODMwIiwidXNlcl9pZCI6IjEifQ.iUVnZ1AWxygRqRsG3wQmLK08ppxysBoswrk1RPjR8Xs",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Carlos\", \n    \"matricula\": \"primera\",\n    \"nota_parcial\": \"50\",\n    \"nota_final\": \"90\", \n    \"aprobado\": \"True\", \n    \"curso\": \"1\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/estudiantes/",
+							"protocol": "http",
+							"host": [
+								"127",
+								"0",
+								"0",
+								"1"
+							],
+							"port": "8000",
+							"path": [
+								"api",
+								"estudiantes",
+								""
+							]
+						}
 					},
 					"response": []
 				}
@@ -336,7 +370,7 @@ CORS_ORIGIN=http://localhost:5173
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"estudiantes\": [\n        {\n            \"nombre\": \"Juan Perez\",\n            \"nota_parcial\": 85,\n            \"nota_final\": 95,\n            \"valor_matricula\": 1000\n        },\n        {\n            \"nombre\": \"Ana Gomez\",\n            \"nota_parcial\": 60,\n            \"nota_final\": 70,\n            \"valor_matricula\": 1000\n        }\n    ]\n}",
+							"raw": "{\n    \"nombre\": \"Carlos\", \n    \"matricula\": \"primera\",\n    \"nota_parcial\": \"50\",\n    \"nota_final\": \"90\",\n    \"valor_matricula\": 1000\n}",
 							"options": {
 								"raw": {
 									"language": "json"
