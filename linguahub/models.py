@@ -2,17 +2,19 @@ from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Curso(models.Model):
-    codCurso = models.CharField(max_length=120, unique=True)
+    codigo = models.CharField(max_length=10, unique=True)
+    nombre = models.CharField(max_length=100)
 
     def __str__(self):
-        return self.codCurso
+        return self.nombre
 
-class EEstudiante(models.Model):
-    nombre = models.CharField(max_length=120)
+class Estudiante(models.Model):
+    nombre = models.CharField(max_length=100)
     matricula = models.CharField(max_length=20, unique=True)
-    nota_parcial = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
-    nota_final = models.IntegerField(default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    nota_parcial = models.FloatField(default=0.0, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    nota_final = models.FloatField(default=0.0, validators=[MinValueValidator(0), MaxValueValidator(100)])
     aprobado = models.BooleanField(default=False)
+    curso = models.ForeignKey(Curso, on_delete=models.PROTECT, related_name='estudiantes')
 
     def __str__(self):
-        return f"{self.codCurso.nombre}"
+        return self.nombre
